@@ -1,6 +1,7 @@
 package com.kaleblangley.ring_of_the_hundred_curses.event;
 
 import com.kaleblangley.ring_of_the_hundred_curses.RingOfTheHundredCurses;
+import com.kaleblangley.ring_of_the_hundred_curses.advancement.CurseAdvancementManager;
 import com.kaleblangley.ring_of_the_hundred_curses.capability.CurseMaxSizeProvider;
 import com.kaleblangley.ring_of_the_hundred_curses.capability.CustomsClearanceProvider;
 import com.kaleblangley.ring_of_the_hundred_curses.item.CursedRing;
@@ -38,6 +39,13 @@ public class ForgeEvent {
             player.drop(ring, false);
         }
         player.getPersistentData().putBoolean(FIRST_RING_GIVEN_KEY, true);
+    }
+
+    @SubscribeEvent
+    public static void syncCurseProgress(PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CurseAdvancementManager.syncAll(player);
+        }
     }
 
     @SubscribeEvent

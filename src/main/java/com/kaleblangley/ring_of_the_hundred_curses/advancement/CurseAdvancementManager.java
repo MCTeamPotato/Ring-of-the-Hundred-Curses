@@ -3,14 +3,19 @@ package com.kaleblangley.ring_of_the_hundred_curses.advancement;
 import com.kaleblangley.ring_of_the_hundred_curses.RingOfTheHundredCurses;
 import com.kaleblangley.ring_of_the_hundred_curses.config.ModConfig;
 import com.kaleblangley.ring_of_the_hundred_curses.config.ModConfigManager;
+import com.kaleblangley.ring_of_the_hundred_curses.network.CurseProgressPacket;
+import com.kaleblangley.ring_of_the_hundred_curses.network.ModNetwork;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /** Awards the one-time advancement associated with a curse when that curse is first used. */
@@ -18,7 +23,7 @@ public final class CurseAdvancementManager {
     public static final String CRITERION = "curse_triggered";
     private static final String ADVANCEMENT_PREFIX = "curses/";
 
-    private static final Set<String> CURSE_IDS = Set.of(
+    private static final List<String> CURSE_ORDER = List.of(
             "fragile_life", "world_against", "greedy_eating", "backpack_limit", "full_power",
             "shield_on_the_right", "lack_of_oxygen", "sleepless_nights", "weak_stomach", "weaponless",
             "starry_path", "end_water_ban", "greedy_lock", "heavy_shackles", "weakened_strikes",
@@ -41,7 +46,14 @@ public final class CurseAdvancementManager {
             "patterned_assault", "unlit_objects", "ice_rink", "terrible_cook", "deafening", "ending_moment"
     );
 
+    private static final Set<String> CURSE_IDS = Set.copyOf(CURSE_ORDER);
+
     private CurseAdvancementManager() {
+    }
+
+    /** 诅咒按文档顺序排列，界面需要固定次序时使用。 */
+    public static List<String> curseOrder() {
+        return CURSE_ORDER;
     }
 
     public static void trigger(LivingEntity entity, String curseId) {
@@ -58,12 +70,29 @@ public final class CurseAdvancementManager {
 
     public static void award(ServerPlayer player, String curseId) {
         if (!isKnownCurse(curseId)) return;
-        Advancement advancement = player.server.getAdvancements().getAdvancement(
+        Advancement advancement = advancementOf(player, curseId);
+        if (advancement != null && player.getAdvancements().award(advancement, CRITERION)) {
+            syncAll(player);
+        }
+    }
+
+    /** 把玩家已经触发过的诅咒同步给客户端。 */
+    public static void syncAll(ServerPlayer player) {
+        List<String> triggered = new ArrayList<>();
+        for (String curseId : CURSE_ORDER) {
+            Advancement advancement = advancementOf(player, curseId);
+            if (advancement == null) continue;
+            if (player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+                triggered.add(curseId);
+            }
+        }
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new CurseProgressPacket(triggered));
+    }
+
+    private static Advancement advancementOf(ServerPlayer player, String curseId) {
+        return player.server.getAdvancements().getAdvancement(
                 new ResourceLocation(RingOfTheHundredCurses.MODID, ADVANCEMENT_PREFIX + curseId)
         );
-        if (advancement != null) {
-            player.getAdvancements().award(advancement, CRITERION);
-        }
     }
 
     public static boolean isKnownCurse(String curseId) {

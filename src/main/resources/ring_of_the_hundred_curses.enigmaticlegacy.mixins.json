@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.kaleblangley.ring_of_the_hundred_curses.mixin.compat",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "ring_of_the_hundred_curses.refmap.json",
+  "plugin": "com.kaleblangley.ring_of_the_hundred_curses.mixin.compat.EnigmaticLegacyMixinPlugin",
+  "mixins": [
+    "CursedScrollMixin",
+    "SuperpositionHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

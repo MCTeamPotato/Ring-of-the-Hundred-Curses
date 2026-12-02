@@ -9,6 +9,15 @@ import me.shedaniel.autoconfig.annotation.Config;
 @Config(name = RingOfTheHundredCurses.MODID)
 public class ModConfig implements ConfigData {
     /**
+     * 神秘遗物联动：佩戴百咒之戒时，已启用的诅咒会计入千咒卷轴（enigmaticlegacy:cursed_scroll）的诅咒层数，
+     * 并允许百咒之戒的佩戴者装备千咒卷轴。
+     * Enigmatic Legacy compat: while the ring is worn, every enabled curse counts towards the
+     * Scroll of a Thousand Curses (enigmaticlegacy:cursed_scroll), and the ring wearer may equip it.
+     */
+    @ConfigEntry.Gui.Tooltip
+    public boolean enableEnigmaticLegacyCompat = true;
+
+    /**
      * 命薄如纸：减少玩家的部分固定生命值
      * Fragile Life: Reduces a portion of the player's base health.
      */

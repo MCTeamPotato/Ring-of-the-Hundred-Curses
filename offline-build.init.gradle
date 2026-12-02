@@ -1,0 +1,31 @@
+// 本机构建用：maven.neoforged.net 不可达时，插件走 Gradle 缓存里的版本
+settingsEvaluated { settings ->
+    settings.pluginManagement {
+        resolutionStrategy {
+            eachPlugin {
+                if (requested.id.id == 'net.neoforged.moddev.legacyforge') {
+                    useModule("net.neoforged:moddev-gradle:2.0.143")
+                }
+            }
+        }
+    }
+}
+
+allprojects {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven { url = uri('https://maven.minecraftforge.net/') }
+            }
+            filter {
+                includeGroup 'cpw.mods'
+            }
+        }
+        maven { url = uri('https://maven.parchmentmc.org/') }
+        maven { url = uri('https://maven.minecraftforge.net/') }
+        maven { url = uri('https://repo1.maven.org/maven2/') }
+        maven { url = uri('https://maven.theillusivec4.top/') }
+        maven { url = uri('https://maven.shedaniel.me/') }
+        maven { url = uri('https://cursemaven.com') }
+    }
+}
