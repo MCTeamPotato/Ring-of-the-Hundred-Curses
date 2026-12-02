@@ -73,3 +73,10 @@ description='''${mod_description}'''
    versionRange="[11.1,)"
    ordering="NONE"
    side="BOTH"
+# 可选联动：神秘遗物的千咒卷轴（enigmaticlegacy:cursed_scroll）
+[[dependencies."${mod_id}"]]
+   modId="enigmaticlegacy"
+   mandatory=false
+   versionRange="[2.0,)"
+   ordering="AFTER"
+   side="BOTH"

@@ -48,5 +48,13 @@ public final class ModNetwork {
                 CurseAdvancementPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER)
         );
+        CHANNEL.registerMessage(
+                nextMessageId++,
+                CurseProgressPacket.class,
+                CurseProgressPacket::encode,
+                CurseProgressPacket::decode,
+                CurseProgressPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        );
     }
 }
